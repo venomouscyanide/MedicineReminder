@@ -1,5 +1,5 @@
 # Med Check
-Local-only Android medicine tracker (calendar, widget, daily reminder). Plain Java, no libraries, no internet permission.
+Local-only Android medicine tracker (calendar, widget, daily reminder, light and dark themes). Plain Java, no libraries, no internet permission.
 
 - Build: `./build.sh` (packages are listed at the top of the script).
 - Test: `javac -d /tmp/t src/com/medcheck/app/Tracker.java test/TrackerTest.java && java -cp /tmp/t TrackerTest`

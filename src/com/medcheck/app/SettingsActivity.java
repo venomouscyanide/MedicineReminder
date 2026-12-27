@@ -26,10 +26,12 @@ public class SettingsActivity extends Activity {
     private int minutes;
     private Button timeButton;
     private Switch reminderSwitch;
+    private RadioButton darkButton;
 
     @Override protected void onCreate(Bundle saved) {
-        super.onCreate(saved);
         Tracker t = Store.load(this);
+        Ui.applyTheme(this, t.dark);
+        super.onCreate(saved);
         minutes = saved != null ? saved.getInt("minutes") : t.reminderMinutes;
 
         LinearLayout root = Ui.column(this);
@@ -74,6 +76,16 @@ public class SettingsActivity extends Activity {
             root.addView(allow);
         }
 
+        root.addView(heading("Theme"));
+        RadioGroup themes = new RadioGroup(this);
+        themes.setOrientation(LinearLayout.HORIZONTAL);
+        RadioButton light = themeButton("Light");
+        darkButton = themeButton("Dark");
+        themes.addView(light);
+        themes.addView(darkButton);
+        themes.check(t.dark ? darkButton.getId() : light.getId());
+        root.addView(themes);
+
         Button save = button("Save");
         save.setTextSize(19);
         save.setOnClickListener(new View.OnClickListener() {
@@ -86,6 +98,15 @@ public class SettingsActivity extends Activity {
     @Override protected void onSaveInstanceState(Bundle out) {
         super.onSaveInstanceState(out);
         out.putInt("minutes", minutes);
+    }
+
+    private RadioButton themeButton(String label) {
+        RadioButton b = new RadioButton(this);
+        b.setId(View.generateViewId());
+        b.setText(label);
+        b.setTextSize(17);
+        b.setPadding(0, 0, Ui.dp(this, 28), 0);
+        return b;
     }
 
     private TextView heading(String s) {
@@ -146,6 +167,7 @@ public class SettingsActivity extends Activity {
         }
         t.reminderMinutes = minutes;
         t.reminderOn = reminderSwitch.isChecked();
+        t.dark = darkButton.isChecked();
         Store.save(this, t);
         Reminders.scheduleAll(this);
         finish();

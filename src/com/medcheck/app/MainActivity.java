@@ -18,6 +18,7 @@ public class MainActivity extends Activity {
     private Tracker tracker;
     private int selected, shownToday, month;   // month = year * 12 + zero-based month
     private boolean resetToToday;
+    private boolean dark;
     private BroadcastReceiver clock;
     private ScrollView screen;
 
@@ -27,6 +28,8 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onCreate(Bundle saved) {
+        dark = Store.load(this).dark;
+        Ui.applyTheme(this, dark);
         super.onCreate(saved);
         selectToday();
         if (saved != null) {   // folding or unfolding recreates the screen: keep the chosen day
@@ -74,6 +77,10 @@ public class MainActivity extends Activity {
         registerReceiver(clock, f);
         Reminders.scheduleAll(this);
         MedWidget.refresh(this);
+        if (Store.load(this).dark != dark) {
+            recreate();   // theme changed in settings
+            return;
+        }
         reload();
     }
 

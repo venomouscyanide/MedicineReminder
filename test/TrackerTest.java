@@ -29,6 +29,12 @@ public class TrackerTest {
         check(u.complete(20261227) && !u.reminderOn && u.reminderMinutes == 1025, "reload values");
         check(u.medsOn(20261227).get(1).name.equals("Renamed"), "name");
 
+        check(!t.dark && !Tracker.parse("R\t960\t1\n").dark, "light by default, including old data");
+        t.dark = true;
+        check(Tracker.parse(t.serialize()).dark, "dark saved");
+        float small = Tracker.widgetTextSize(170, 110, 2, 13), big = Tracker.widgetTextSize(360, 250, 2, 13);
+        check(small >= 14 && big > small * 1.5f && big <= 44, "widget text grows with the widget");
+
         TimeZone z = TimeZone.getTimeZone("America/Regina");
         Calendar c = new GregorianCalendar(z);
         c.clear(); c.set(2026, 11, 31, 15, 0);

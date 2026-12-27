@@ -20,6 +20,7 @@ public class Tracker {
     private final Map<Integer, Set<Integer>> taken = new TreeMap<Integer, Set<Integer>>();
     public int reminderMinutes = DEFAULT_REMINDER;
     public boolean reminderOn = true;
+    public boolean dark = false;
 
     public static Tracker createDefault() {
         Tracker t = new Tracker();
@@ -86,6 +87,7 @@ public class Tracker {
     public String serialize() {
         StringBuilder b = new StringBuilder();
         b.append("R\t").append(reminderMinutes).append('\t').append(reminderOn ? 1 : 0).append('\n');
+        b.append("T\t").append(dark ? 1 : 0).append('\n');
         for (Med m : meds)
             b.append("M\t").append(m.id).append('\t').append(m.from).append('\t').append(m.until)
              .append('\t').append(m.name).append('\n');
@@ -105,6 +107,8 @@ public class Tracker {
             if (f[0].equals("R")) {
                 t.reminderMinutes = Integer.parseInt(f[1]);
                 t.reminderOn = f[2].equals("1");
+            } else if (f[0].equals("T")) {
+                t.dark = f[1].equals("1");
             } else if (f[0].equals("M")) {
                 t.meds.add(new Med(Integer.parseInt(f[1]), f[4], Integer.parseInt(f[2]), Integer.parseInt(f[3])));
             } else if (f[0].equals("D")) {
@@ -112,6 +116,17 @@ public class Tracker {
             }
         }
         return t;
+    }
+
+    /**
+     * Text size for the medicine lines that fills a widget of the given size. The date line is drawn at
+     * 0.8 of it and the status at 1.15. 0.58 is a generous average character width per unit of text size.
+     */
+    public static float widgetTextSize(int widthDp, int heightDp, int medCount, int longestLine) {
+        float byHeight = (heightDp - 16) / (1.35f * (medCount + 0.8f + 1.15f));
+        float chars = Math.max(longestLine, 12 * 1.15f);   // 12 = "0 of 2 taken"
+        float byWidth = (widthDp - 16) / (0.58f * chars);
+        return Math.max(14f, Math.min(44f, Math.min(byHeight, byWidth)));
     }
 
     public static int dayOf(Calendar c) {

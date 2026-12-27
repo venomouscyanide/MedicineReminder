@@ -9,8 +9,25 @@ import android.widget.*;
 
 /** Small helpers for building screens in code. */
 final class Ui {
-    static final int INK = 0xFF1B1F24, MUTED = 0xFF6B7280, ACCENT = 0xFF1D4ED8;
-    static final int GREEN = 0xFFC7EFD0, AMBER = 0xFFFDE7B0, RED = 0xFFFAD1CF, GREY = 0xFFEDEFF2;
+    static int BG, INK, MUTED, ACCENT, GREEN, AMBER, RED, GREY;
+    static { palette(false); }
+
+    static void palette(boolean dark) {
+        BG = dark ? 0xFF121212 : 0xFFFFFFFF;
+        INK = dark ? 0xFFE8EAED : 0xFF1B1F24;
+        MUTED = dark ? 0xFF9AA0A6 : 0xFF6B7280;
+        ACCENT = dark ? 0xFF8AB4F8 : 0xFF1D4ED8;
+        GREEN = dark ? 0xFF1E4D2B : 0xFFC7EFD0;
+        AMBER = dark ? 0xFF5C4300 : 0xFFFDE7B0;
+        RED = dark ? 0xFF5F2120 : 0xFFFAD1CF;
+        GREY = dark ? 0xFF26282C : 0xFFEDEFF2;
+    }
+
+    /** Call before super.onCreate so that buttons, checkboxes and dialogs match too. */
+    static void applyTheme(Activity a, boolean dark) {
+        palette(dark);
+        a.setTheme(dark ? R.style.AppThemeDark : R.style.AppTheme);
+    }
 
     static int dp(Context c, int v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 
@@ -41,7 +58,7 @@ final class Ui {
     /** Puts content in a scroll view that stays clear of the status bar, camera and keyboard. */
     static ScrollView show(Activity a, View content) {
         ScrollView scroll = new ScrollView(a);
-        scroll.setBackgroundColor(0xFFFFFFFF);
+        scroll.setBackgroundColor(BG);
         int pad = dp(a, 14);
         content.setPadding(pad, pad, pad, pad);
         scroll.addView(content);
