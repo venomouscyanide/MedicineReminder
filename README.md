@@ -1,4 +1,7 @@
 # Med Check
+
+> **Disclaimer:** This project is vibe coded for personal use.
+
 Local-only Android medicine tracker (calendar, widget, daily reminder, light and dark themes). Plain Java, no libraries, no internet permission.
 
 - Build: `./build.sh` (packages are listed at the top of the script).
